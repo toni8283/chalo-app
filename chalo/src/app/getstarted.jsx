@@ -9,36 +9,29 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-
+import { generateOTP } from "../api/auth";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import CountryPicker from "react-native-country-picker-modal";
 
-const router = useRouter();
+
 
 export default function GetStartedScreen() {
+  const router = useRouter();
   const [countryCode, setCountryCode] = useState("IN");
   const [callingCode, setCallingCode] = useState("91");
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const isValidPhone = phone.length === 10;
-  const generateOTP = async () => {
+  const handlegenerateOTP = async () => {
     if (phone.length < 10) {
       alert("Please enter a valid 10-digit phone number.");
       return;
     }
     try {
       setLoading(true);
-      const response = await fetch("http://192.168.29.69:8000/generate-otp/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ phone: phone }),
-      });
-
-      const data = await response.json();
+      const data = await generateOTP(phone);
       console.log("OTP generated successfully:", data);
       router.push({
         pathname: "/otp",
@@ -239,7 +232,7 @@ export default function GetStartedScreen() {
 
             {/* NEXT BUTTON */}
             <TouchableOpacity
-              onPress={generateOTP}
+              onPress={handlegenerateOTP}
               disabled={!isValidPhone}
               activeOpacity={0.8}
               style={{

@@ -54,7 +54,7 @@ async def verify_otp(db: AsyncSession, phone: str, otp: str):
             )
         )
         
-        otp_log = result.scalar().first()
+        otp_log = result.scalar_one_or_none()
         
         if otp_log and otp_log.created_at > datetime.utcnow() - timedelta(minutes=5):
             otp_log.is_verified = True
@@ -65,7 +65,9 @@ async def verify_otp(db: AsyncSession, phone: str, otp: str):
             await db.commit()
             
             # Refresh to get generated ID if needed
+            print("PHONE:", phone)
+            print("ENTERED OTP:", otp)
             await db.refresh(new_user)
             return new_user, True
-
+    print("OTP VERIFIED")
     return None, False

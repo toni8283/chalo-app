@@ -5,7 +5,10 @@ node_modules/
 .expo/
 dist/
 
+#SQLite databases
+backend/*.db
 # Python
+
 venv/
 __pycache__/
 *.pyc

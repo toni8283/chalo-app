@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect } from "react";
+import { useRouter, useLocalSearchParams } from "expo-router";
 
 import {
   View,
@@ -17,10 +18,53 @@ import { Link } from "expo-router";
 const { width } = Dimensions.get("window");
 
 export default function OtpScreen() {
+  const router = useRouter();
+  const { phone } = useLocalSearchParams();
   const [otp, setOtp] = useState(["", "", "", ""]);
   const [timer, setTimer] = useState(30);
   const [canResend, setCanResend] = useState(false);
   const inputs = useRef([]);
+
+  const verifyOTP = async () => {
+    const enteredOTP = otp.join("");
+
+    try {
+      const response = await fetch(
+        "http://10.145.2.232:8000/verify-otp/",
+        {
+          method: "POST",
+          headers:{
+            "content-Type":"application/json",
+          },
+          body: JSON.stringify({
+            phone: phone,
+            otp: enteredOTP,
+          }),
+
+        }
+      );
+
+      const data = await response.json();
+      console.log(data);
+
+      if(data.success){
+        router.push({pathname: "/profileset", params: { phone: phone, }, });
+      } else {
+        alert("wrong OTP");
+        setOtp(["", "", "", ""]);
+        setTimeout(() => {
+          inputs.current[0]?.focus();
+
+        }, 100);
+      }
+
+    }
+
+    catch(error){
+      console.log(error);
+      alert("server error");
+    }
+  };
 
   // Timer countdown
   useEffect(() => {
@@ -41,7 +85,7 @@ export default function OtpScreen() {
     setOtp(newOtp);
 
     if (text && index < 3) {
-      inputs.current[index + 1].focus();
+      inputs.current[index + 1]?.focus();
     }
   };
 
@@ -251,8 +295,8 @@ export default function OtpScreen() {
           </View>
 
           {/* CONTINUE BUTTON */}
-          <Link href="/profileset" asChild>
             <TouchableOpacity
+              onPress={verifyOTP}
               activeOpacity={isOtpComplete ? 0.8 : 1}
               disabled={!isOtpComplete}
               style={{
@@ -280,7 +324,6 @@ export default function OtpScreen() {
                 Verify & Continue
               </Text>
             </TouchableOpacity>
-          </Link>
         </ScrollView>
       </KeyboardAvoidingView>
     </LinearGradient>

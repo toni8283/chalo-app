@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import {
   View,
   Text,
@@ -15,6 +16,9 @@ import * as ImagePicker from "expo-image-picker";
 const { width, height } = Dimensions.get("window");
 
 export default function ProfileSetupScreen() {
+  const router = useRouter();
+  const {phone} = useLocalSearchParams();
+  console.log("user phone:", phone);
   const [name, setName] = useState("");
   const [gender, setGender] = useState("");
   const [age, setAge] = useState("");
@@ -38,6 +42,43 @@ export default function ProfileSetupScreen() {
     });
     if (!result.canceled) {
       setPhoto(result.assets[0].uri);
+    }
+  };
+
+  const saveProfile = async () => {
+
+    try {
+      const response = await fetch(
+        "http://10.145.2.232:8000/complete-profile/",
+        {
+          method:"POST",
+          headers:{
+            "Content-Type":"application/json"
+          },
+          body: JSON.stringify({
+            phone: phone,
+            name: name,
+            gender: gender,
+            age: age,
+            profile_image: photo
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      console.log(data);
+
+      if(data.success){
+        router.push("/dash");
+      }
+      else {
+        alert("profile saving failed");
+      }
+    }
+    catch(error) {
+      console.log(error);
+      alert("server error");
     }
   };
 
@@ -286,8 +327,7 @@ export default function ProfileSetupScreen() {
           </View>
         </View>
 
-        {/* CONTINUE BUTTON */}
-        <Link href="/dash" asChild>
+        
           <TouchableOpacity
             activeOpacity={isFormComplete ? 0.8 : 1}
             disabled={!isFormComplete}
@@ -317,10 +357,8 @@ export default function ProfileSetupScreen() {
               Start Exploring
             </Text>
           </TouchableOpacity>
-        </Link>
 
-        {/* SKIP OPTION */}
-        <Link href="/feed" asChild>
+        
           <TouchableOpacity
             activeOpacity={0.7}
             style={{ alignItems: "center", marginTop: 16 }}
@@ -335,7 +373,6 @@ export default function ProfileSetupScreen() {
               Skip for now
             </Text>
           </TouchableOpacity>
-        </Link>
       </View>
 
       {/* GENDER MODAL */}

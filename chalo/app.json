@@ -10,10 +10,8 @@
     "ios": {
       "icon": "./assets/expo.icon"
     },
-    
     "android": {
       "adaptiveIcon": {
-        "softwareKeyboardLayoutMode": "pan",
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
@@ -36,15 +34,12 @@
             "imageWidth": 76
           }
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
-    "router": {
-      "src": "src/app"
-    },
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     }
   }
 }
-
